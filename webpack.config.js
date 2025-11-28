@@ -1,4 +1,6 @@
 const path = require('path');
+const webpack = require('webpack');
+const Dotenv = require('dotenv-webpack');
 const pkg = require('./package.json');
 
 module.exports = {
@@ -15,12 +17,15 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.jsx?$/,
+        test: /\.(ts|tsx|jsx?)$/,
         exclude: /node_modules/,
         use: {
           loader: 'babel-loader',
           options: {
-            presets: ['@babel/preset-react'],
+            presets: [
+              ['@babel/preset-react', { runtime: 'automatic' }],
+              ['@babel/preset-typescript', { isTSX: true, allExtensions: true }],
+            ],
           },
         },
       },
@@ -32,9 +37,18 @@ module.exports = {
           'postcss-loader',
         ],
       },
+      {
+        test: /\.svg$/,
+        use: ['@svgr/webpack'],
+      },
     ],
   },
-  plugins: [],
+  plugins: [
+    new Dotenv(),
+    new webpack.DefinePlugin({
+      'process.env.BUILDER_API_KEY': JSON.stringify(process.env.BUILDER_API_KEY || ''),
+    }),
+  ],
   externals: [
     '@builder.io/react',
     '@builder.io/app-context',
@@ -42,7 +56,7 @@ module.exports = {
     'react-dom',
   ],
   resolve: {
-    extensions: ['.js', '.jsx'],
+    extensions: ['.js', '.jsx', '.ts', '.tsx', '.svg'],
   },
   devServer: {
     port: 1268,
