@@ -15,7 +15,7 @@ import {
 import { Toolbar } from './components/Toolbar';
 import { Button } from './components/Button';
 import { Icon } from './components/Icon';
-import { ImageElement, VideoElement, CarouselBlock, ImageSlide } from './components/toolbar-components';
+import { ImageElement, VideoElement, AudioElement, CarouselBlock, ImageSlide } from './components/toolbar-components';
 import { fetchBlogArticleFromUrl } from './utils/builderApi';
 
 
@@ -186,7 +186,7 @@ const withImages = (editor) => {
   const { isVoid, normalizeNode } = editor;
   
   editor.isVoid = (element) => {
-    return element.type === 'image' || element.type === 'video' || element.type === 'carousel-block' || element.type === 'image-slide' ? true : isVoid(element);
+    return element.type === 'image' || element.type === 'video' || element.type === 'audio' || element.type === 'carousel-block' || element.type === 'image-slide' ? true : isVoid(element);
   };
   
   // Override normalizeNode to allow image-slide nodes in carousel-block
@@ -327,6 +327,8 @@ const Element = ({ attributes, children, element }) => {
         return <ImageElement attributes={attributes} element={element}>{children}</ImageElement>;
       case 'video':
         return <VideoElement attributes={attributes} element={element}>{children}</VideoElement>;
+      case 'audio':
+        return <AudioElement attributes={attributes} element={element}>{children}</AudioElement>;
       case 'carousel-block':
         return <CarouselBlock attributes={attributes} element={element}>{children}</CarouselBlock>;
       case 'image-slide':

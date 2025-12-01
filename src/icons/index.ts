@@ -15,3 +15,7 @@ export { default as Carousel } from './Carousel.svg';
 export { default as TextColor } from './TextColor.svg';
 export { default as TextBackgroundColor } from './TextBackgroundColor.svg';
 export { default as Link } from './Link.svg';
+export { default as Superscript } from './Superscript.svg';
+export { default as Subscript } from './Subscript.svg';
+export { default as ClearFormat } from './ClearFormat.svg';
+export { default as Audio } from './Audio.svg';

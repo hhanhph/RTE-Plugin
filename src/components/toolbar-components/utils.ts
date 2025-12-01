@@ -155,6 +155,16 @@ export const insertVideo = (editor: CustomEditor, url: string): void => {
   } as CustomElement);
 };
 
+export const insertAudio = (editor: CustomEditor, url: string): void => {
+  const text = { text: '' };
+  const audio: CustomElement = { type: 'audio', url, children: [text] };
+  Transforms.insertNodes(editor, audio);
+  Transforms.insertNodes(editor, {
+    type: 'paragraph',
+    children: [{ text: '' }],
+  } as CustomElement);
+};
+
 export const insertCarousel = (editor: CustomEditor): void => {
   const text = { text: '' };
   const carouselBlock: CustomElement = {
@@ -240,5 +250,89 @@ export const getLinkData = (editor: CustomEditor): { url: string; text: string }
   }
 
   return null;
+};
+
+export const clearFormat = (editor: CustomEditor): void => {
+  const { selection } = editor;
+  if (!selection) return;
+
+  // List of all mark formats to clear
+  const markFormats = [
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'superscript',
+    'subscript',
+    'color',
+    'backgroundColor',
+    'code',
+  ];
+
+  // Remove all marks from the selection
+  markFormats.forEach(format => {
+    Editor.removeMark(editor, format);
+  });
+
+  // Get all nodes in the selection
+  const nodes = Array.from(
+    Editor.nodes(editor, {
+      at: selection,
+      match: (n) => !Editor.isEditor(n) && SlateElement.isElement(n),
+    })
+  );
+
+  // Clear block formats for each node
+  nodes.forEach(([node, path]) => {
+    const element = node as CustomElement;
+    
+    // Reset heading types to paragraph
+    if (element.type && (
+      element.type.startsWith('heading-') ||
+      /^h[1-6]$/.test(element.type)
+    )) {
+      Transforms.setNodes(editor, { type: 'paragraph' } as Partial<CustomElement>, { at: path });
+    }
+    
+    // Remove alignment
+    if (element.align) {
+      Transforms.setNodes(editor, { align: undefined } as Partial<CustomElement>, { at: path });
+    }
+    
+    // Unwrap block-quote
+    if (element.type === 'block-quote') {
+      Transforms.unwrapNodes(editor, {
+        match: (n) =>
+          !Editor.isEditor(n) &&
+          SlateElement.isElement(n) &&
+          (n as CustomElement).type === 'block-quote',
+        at: path,
+      });
+    }
+    
+    // Unwrap lists
+    if (element.type === 'numbered-list' || element.type === 'bulleted-list') {
+      Transforms.unwrapNodes(editor, {
+        match: (n) =>
+          !Editor.isEditor(n) &&
+          SlateElement.isElement(n) &&
+          (isListType((n as CustomElement).type)),
+        at: path,
+      });
+    }
+    
+    // Convert list items to paragraphs
+    if (element.type === 'list-item') {
+      Transforms.setNodes(editor, { type: 'paragraph' } as Partial<CustomElement>, { at: path });
+      // Unwrap from list if still wrapped
+      Transforms.unwrapNodes(editor, {
+        match: (n) =>
+          !Editor.isEditor(n) &&
+          SlateElement.isElement(n) &&
+          (isListType((n as CustomElement).type)),
+        at: path,
+      });
+    }
+  });
 };
 
