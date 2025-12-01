@@ -15,6 +15,7 @@ export interface CustomElement extends BaseElement {
   align?: string;
   url?: string;
   alt?: string;
+  photoCredit?: string;
   width?: string;
   height?: string;
 }
@@ -135,14 +136,16 @@ export const toggleMark = (
   }
 };
 
-export const insertImage = (editor: CustomEditor, url: string): void => {
+export const insertImage = (editor: CustomEditor, url: string, alt: string = '', photoCredit: string = ''): void => {
   const text = { text: '' };
-  const image: CustomElement = { type: 'image', url, children: [text] };
+  const image: CustomElement = { 
+    type: 'image', 
+    url, 
+    alt: alt.trim() || undefined,
+    photoCredit: photoCredit.trim() || undefined,
+    children: [text] 
+  };
   Transforms.insertNodes(editor, image);
-  Transforms.insertNodes(editor, {
-    type: 'paragraph',
-    children: [{ text: '' }],
-  } as CustomElement);
 };
 
 export const insertVideo = (editor: CustomEditor, url: string): void => {

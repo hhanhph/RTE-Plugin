@@ -6,10 +6,12 @@ interface ImageSlideProps {
   element: {
     url: string;
     alt?: string;
+    photoCredit?: string;
   };
   onRemove: () => void;
   attributes: any;
   children: any;
+  key?: string;
 }
 
 export const ImageSlide = ({ element, onRemove, attributes, children }: ImageSlideProps) => {
@@ -53,9 +55,14 @@ export const ImageSlide = ({ element, onRemove, attributes, children }: ImageSli
           <Icon className="text-xs">✕</Icon>
         </Button>
       </div>
-      {element.alt && (
+      {element.photoCredit && (
+        <div className="text-xs text-gray-600 mt-1 italic">
+          {element.photoCredit}
+        </div>
+      )}
+      {element.alt && !element.photoCredit && (
         <div className="text-xs text-gray-600 mt-1 truncate" title={element.alt}>
-          {element.alt}
+          Image alt text: {element.alt}
         </div>
       )}
     </div>

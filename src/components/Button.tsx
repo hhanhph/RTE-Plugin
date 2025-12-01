@@ -22,11 +22,6 @@ export const Button = ({ active = false, onPointerDown, onClick, children, class
       onPointerDown={onPointerDown}
       onClick={onClick}
       {...props}
-      style={{
-        WebkitAppearance: 'none',
-        backgroundColor: 'transparent',
-        border: 'none',
-      }}
     >
       {children}
     </button>

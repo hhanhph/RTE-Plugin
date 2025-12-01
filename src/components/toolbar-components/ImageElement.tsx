@@ -10,12 +10,13 @@ interface ImageElementProps {
   element: {
     url: string;
     alt?: string;
+    photoCredit?: string;
   };
 }
 
 export const ImageElement = ({ attributes, children, element }: ImageElementProps) => {
-  const editor = useSlateStatic();
-  const path = ReactEditor.findPath(editor, element);
+  const editor = useSlateStatic() as ReactEditor;
+  const path = ReactEditor.findPath(editor, element as any);
   const selected = useSelected();
   const focused = useFocused();
 
@@ -31,6 +32,11 @@ export const ImageElement = ({ attributes, children, element }: ImageElementProp
             boxShadow: selected && focused ? '0 0 0 3px #B4D5FF' : 'none',
           }}
         />
+        {element.photoCredit && (
+          <div className="text-xs text-gray-600 mt-1 italic">
+            {element.photoCredit}
+          </div>
+        )}
         <Button
           active
           onClick={() => Transforms.removeNodes(editor, { at: path })}

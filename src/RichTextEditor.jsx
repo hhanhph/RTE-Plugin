@@ -160,7 +160,7 @@ const RichTextEditor = ({ value, onChange }) => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="max-h-[600px] overflow-y-auto">
             <Editable
-              className="min-h-[300px] outline-none [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-4 [&_blockquote]:my-4 [&_blockquote]:text-gray-600 [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-sm [&_ul]:pl-6 [&_ol]:pl-6 [&_ul]:my-2 [&_ol]:my-2 [&_li]:my-1 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:my-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:my-3 [&_p]:my-2"
+              className="min-h-[300px] outline-none [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-4 [&_blockquote]:my-4 [&_blockquote]:text-gray-600 [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-sm [&_ul]:pl-6 [&_ul]:list-disc [&_ul]:list-outside [&_ol]:pl-6 [&_ol]:list-decimal [&_ol]:list-outside [&_ul]:my-2 [&_ol]:my-2 [&_li]:my-1 [&_li]:pl-2 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:my-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:my-3 [&_p]:my-2"
               renderElement={renderElement}
               renderLeaf={renderLeaf}
               placeholder="Enter some rich text…"

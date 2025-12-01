@@ -17,10 +17,10 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
     return <div {...attributes}>{children}</div>;
   }
 
-  const editor = useSlateStatic();
+  const editor = useSlateStatic() as ReactEditor;
   let path;
   try {
-    path = ReactEditor.findPath(editor, element);
+    path = ReactEditor.findPath(editor, element as any);
   } catch (error) {
     console.error('Error finding path for carousel:', error);
     return <div {...attributes}>{children}</div>;
@@ -61,28 +61,30 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
   }, [editor, path, element, updateKey]);
 
  
-  const handleAddImage = (url, alt = '') => {
+  const handleAddImage = (url, alt = '', photoCredit = '') => {
     if (!url || !url.trim()) return;
     
     const newSlide = {
       type: 'image-slide',
       url: url.trim(),
-      alt: alt.trim() || '',
+      alt: alt.trim() || undefined,
+      photoCredit: photoCredit.trim() || undefined,
       children: [{ text: '' }],
     };
     
     try {
       // Read the current node to prepare the update
       let [currentNode] = Editor.node(editor, path);
+      const node = currentNode as any;
       
       let finalSlides = [];
       
-      if (!currentNode || !Array.isArray(currentNode.children)) {
+      if (!node || !Array.isArray(node.children)) {
         // If no children, just add the new slide
         finalSlides = [newSlide];
       } else {
         // Get current slides (excluding text nodes) - filter properly
-        const currentSlides = currentNode.children
+        const currentSlides = node.children
           .filter(child => 
             child && 
             typeof child === 'object' && 
@@ -93,7 +95,8 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
           .map(slide => ({
             type: 'image-slide',
             url: slide.url,
-            alt: slide.alt || '',
+            alt: slide.alt || undefined,
+            photoCredit: slide.photoCredit || undefined,
             children: slide.children || [{ text: '' }]
           }));
         
@@ -124,11 +127,11 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
          
          // Find the last image-slide or insert at the beginning
          let insertIndex = 0;
-         if (currentNode && currentNode.children && currentNode.children.length > 0) {
+         if (node && node.children && node.children.length > 0) {
            // Find the index after the last image-slide (compatible approach)
            let lastSlideIndex = -1;
-           for (let i = currentNode.children.length - 1; i >= 0; i--) {
-             const child = currentNode.children[i];
+           for (let i = node.children.length - 1; i >= 0; i--) {
+             const child = node.children[i];
              if (child && typeof child === 'object' && child.type === 'image-slide') {
                lastSlideIndex = i;
                break;
@@ -144,11 +147,12 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
          
          // Always ensure there's a text node at the end for void elements
          [currentNode] = Editor.node(editor, path);
-         const hasTextNode = currentNode?.children?.some(child => 
+         const nodeForText = currentNode as any;
+         const hasTextNode = nodeForText?.children?.some((child: any) => 
            child && typeof child === 'object' && child.text !== undefined && !child.type
          );
          if (!hasTextNode) {
-           Transforms.insertNodes(editor, [{ text: '' }], { at: [...path, (currentNode?.children?.length || 0)] });
+           Transforms.insertNodes(editor, [{ text: '' }], { at: [...path, (nodeForText?.children?.length || 0)] });
          }
         
         // Verify the update IMMEDIATELY within withoutNormalizing
@@ -157,7 +161,8 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
       
       // Read the node after update to verify (after normalization might have run)
       const [updatedNode] = Editor.node(editor, path);
-      const imageSlides = updatedNode?.children?.filter(c => c && c.type === 'image-slide') || [];
+      const updatedNodeAny = updatedNode as any;
+      const imageSlides = updatedNodeAny?.children?.filter((c: any) => c && c.type === 'image-slide') || [];
      
       // If normalization removed the image-slide nodes, restore them
       if (imageSlides.length === 0 && finalSlides.length > 0) {
@@ -182,14 +187,15 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
     try {
       // Get the current node from the editor to ensure we have the latest state
       const [currentNode] = Editor.node(editor, path);
+      const node = currentNode as any;
       
-      if (!currentNode || !Array.isArray(currentNode.children)) {
+      if (!node || !Array.isArray(node.children)) {
         return;
       }
       
       // Find all image-slide nodes
       const imageSlides: any[] = [];
-      currentNode.children.forEach((child) => {
+      node.children.forEach((child: any) => {
         if (
           child && 
           typeof child === 'object' && 
@@ -209,12 +215,13 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
       // Find the actual path of this element in the editor (like ImageElement does)
       let slidePath: number[];
       try {
-        slidePath = ReactEditor.findPath(editor, slideToRemove);
+        slidePath = ReactEditor.findPath(editor, slideToRemove as any);
       } catch (error) {
         // Fallback: try to find it by iterating
         const [currentNodeForPath] = Editor.node(editor, path);
-        if (currentNodeForPath && Array.isArray(currentNodeForPath.children)) {
-          const childIndex = currentNodeForPath.children.findIndex(
+        const nodeForPath = currentNodeForPath as any;
+        if (nodeForPath && Array.isArray(nodeForPath.children)) {
+          const childIndex = nodeForPath.children.findIndex(
             child => child === slideToRemove || 
             (child && typeof child === 'object' && child.url === slideToRemove.url && child.type === 'image-slide')
           );
@@ -230,8 +237,8 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
       }
       
       // Get the actual index of the slide in the children array
-      const actualChildIndex = currentNode.children.findIndex(
-        child => child === slideToRemove || 
+      const actualChildIndex = node.children.findIndex(
+        (child: any) => child === slideToRemove || 
         (child && typeof child === 'object' && child.url === slideToRemove.url && child.type === 'image-slide')
       );
       
@@ -241,7 +248,7 @@ export const CarouselBlock = ({ attributes, children, element }: CarouselBlockPr
       }
       
       // Create new children array without the removed slide
-      const newChildren = currentNode.children.filter((_, i) => i !== actualChildIndex);
+      const newChildren = node.children.filter((_: any, i: number) => i !== actualChildIndex);
       
       // Ensure at least one text node exists
       const hasTextNode = newChildren.some(child => 
