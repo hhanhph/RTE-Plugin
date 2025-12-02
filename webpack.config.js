@@ -7,7 +7,7 @@ module.exports = {
   mode: 'production',
   entry: [
     path.resolve(__dirname, 'src/styles.css'),
-    path.resolve(__dirname, `src/${pkg.entry}.jsx`),
+    path.resolve(__dirname, `src/${pkg.entry}.tsx`),
   ],
   output: {
     path: path.resolve(__dirname, 'dist'),

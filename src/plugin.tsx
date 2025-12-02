@@ -3,21 +3,30 @@ import { Builder } from '@builder.io/react';
 import RichTextEditor from './RichTextEditor';
 import './styles.css';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+}
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, errorInfo) {
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
     console.error('RichTextEditor error:', error, errorInfo);
   }
 
-  render() {
+  render(): React.ReactNode {
     if (this.state.hasError) {
       return (
         <div style={{ padding: '10px', border: '1px solid red', color: 'red' }}>
@@ -31,7 +40,12 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-function RichTextEditorWrapper(props) {
+interface RichTextEditorWrapperProps {
+  value?: any;
+  onChange?: (value: any) => void;
+}
+
+function RichTextEditorWrapper(props: RichTextEditorWrapperProps): React.ReactElement {
   try {
     return (
       <ErrorBoundary>
@@ -43,9 +57,10 @@ function RichTextEditorWrapper(props) {
     );
   } catch (error) {
     console.error('Wrapper error:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return (
       <div style={{ padding: '10px', color: 'red' }}>
-        Wrapper Error: {error.message}
+        Wrapper Error: {errorMessage}
       </div>
     );
   }
@@ -57,3 +72,4 @@ Builder.registerEditor({
   friendlyName: 'Rich Text Editor',
   helperText: 'A rich text editor with formatting options and image carousel support',
 });
+
